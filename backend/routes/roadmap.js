@@ -8,11 +8,12 @@ const { generatePersonalizedRoadmap } = require('../services/aiService');
 router.get('/', protect, async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
+    if (!user) return res.status(401).json({ message: 'User not found' });
     if (!user.careerDomain)
       return res.status(400).json({ message: 'Complete domain assessment first' });
 
-    // Check if roadmap exists in DB
-    if (user.roadmap && user.roadmap.years && user.roadmap.years.length > 0) {
+    // Check if full 4-year roadmap exists in DB
+    if (user.roadmap && user.roadmap.years && user.roadmap.years.length >= 4) {
       return res.json({ roadmap: user.roadmap, progress: Object.fromEntries(user.roadmapProgress || new Map()) });
     }
 
@@ -30,6 +31,7 @@ router.get('/', protect, async (req, res) => {
 router.post('/regenerate', protect, async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
+    if (!user) return res.status(401).json({ message: 'User not found' });
     if (!user.careerDomain)
       return res.status(400).json({ message: 'Complete domain assessment first' });
     const roadmap = await generatePersonalizedRoadmap(user.careerDomain, user);

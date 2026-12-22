@@ -59,6 +59,28 @@ const userSchema = new mongoose.Schema({
       submittedAt: { type: Date, default: Date.now }
     }
   ],
+  completedTasks: [
+    {
+      taskId: Number,
+      title: String,
+      language: String,
+      score: Number,
+      points: Number,
+      completedAt: { type: Date, default: Date.now }
+    }
+  ],
+  jobApplications: [
+    {
+      jobTitle: String,
+      companyName: String,
+      applyUrl: String,
+      validationScore: Number,
+      overallValidity: String,
+      coverNote: String,
+      status: { type: String, default: 'Applied via ProPath' },
+      appliedAt: { type: Date, default: Date.now }
+    }
+  ],
   createdAt: { type: Date, default: Date.now }
 });
 

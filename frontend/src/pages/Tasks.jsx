@@ -114,13 +114,20 @@ export default function Tasks() {
   const [code, setCode]                 = useState('');
   const [result, setResult]             = useState(null);
   const [loading, setLoading]           = useState(false);
-  const [completed, setCompleted]       = useState(() => {
-    try { return JSON.parse(localStorage.getItem('propath_completed_tasks') || '{}'); }
-    catch { return {}; }
-  });
+  const [completed, setCompleted]       = useState({});
   const [totalPoints, setTotalPoints]   = useState(0);
 
   const tasks = DOMAIN_TASKS.default;
+
+  useEffect(() => {
+    api.get('/projects/tasks')
+      .then(res => {
+        const map = {};
+        (res.data || []).forEach(t => { map[t.taskId] = true; });
+        setCompleted(map);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const pts = Object.entries(completed)
@@ -149,6 +156,9 @@ export default function Tasks() {
     setResult(null);
     try {
       const res = await api.post('/projects/validate-task', {
+        taskId: selectedTask.id,
+        title: selectedTask.title,
+        points: selectedTask.points,
         task: selectedTask.description,
         answer: code,
         language: selectedLang
@@ -157,7 +167,6 @@ export default function Tasks() {
       if (res.data.passed || res.data.correct) {
         const newCompleted = { ...completed, [selectedTask.id]: true };
         setCompleted(newCompleted);
-        localStorage.setItem('propath_completed_tasks', JSON.stringify(newCompleted));
         toast.success(`+${selectedTask.points} points! Task completed! 🎉`);
       }
     } catch (err) {
@@ -225,7 +234,7 @@ export default function Tasks() {
                   <span className={`font-semibold text-sm ${result.passed || result.correct ? 'text-green-300' : 'text-red-300'}`}>
                     {result.passed || result.correct ? 'Passed!' : 'Needs Work'}
                   </span>
-                  <span className="ml-auto text-indigo-400 font-bold text-sm">{result.score}/10</span>
+                  <span className="ml-auto text-indigo-400 font-bold text-sm">{result.score}/100</span>
                 </div>
                 <p className="text-xs text-gray-300 mb-2">{result.feedback}</p>
                 {result.improvements?.length > 0 && (

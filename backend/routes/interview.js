@@ -74,7 +74,7 @@ router.post('/answer', protect, async (req, res) => {
 
     // Finish if 10 questions or user requests finish
     if (finish || questionCount >= 10) {
-      const result = await generateInterviewResult(session.domain, session.history);
+      const result = await generateInterviewResult(session.domain, session.history, session.language);
       const user = await User.findById(req.user._id);
       user.interviewResults.push({
         domain: session.domain,

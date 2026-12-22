@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import useStore from '../store/useStore';
+import FloatingChatbot from './FloatingChatbot';
 import {
   LayoutDashboard, Brain, Map, Code, Mic, FileText,
   Briefcase, User, MessageSquare, LogOut, Rocket
@@ -86,6 +87,9 @@ export default function Layout() {
       <main className="ml-64 flex-1 min-h-screen overflow-auto">
         <Outlet />
       </main>
+
+      {/* Floating AI Robot Chatbot */}
+      <FloatingChatbot />
     </div>
   );
 }
