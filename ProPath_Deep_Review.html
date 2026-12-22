@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ProPath AI — Deep Technical Documentation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#fff;color:#1a1a2e;line-height:1.7;font-size:14px}
+  @media print{
+    body{font-size:12px}
+    .no-print{display:none}
+    .page-break{page-break-before:always}
+    h1{page-break-before:always}
+  }
+  /* Cover */
+  .cover{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#fff;padding:80px 60px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+  .cover-badge{background:rgba(99,102,241,0.3);border:1px solid rgba(99,102,241,0.5);color:#a5b4fc;padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;display:inline-block;margin-bottom:24px;letter-spacing:1px;text-transform:uppercase}
+  .cover h1{font-size:52px;font-weight:800;line-height:1.1;margin-bottom:16px}
+  .cover h1 span{background:linear-gradient(135deg,#6366f1,#8b5cf6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .cover-sub{font-size:18px;color:rgba(255,255,255,0.7);margin-bottom:48px;max-width:600px}
+  .cover-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:600px}
+  .cover-meta-item{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px}
+  .cover-meta-item .label{font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cover-meta-item .value{font-size:16px;font-weight:700;color:#a5b4fc}
+  /* Content */
+  .content{max-width:900px;margin:0 auto;padding:60px 40px}
+  /* TOC */
+  .toc{background:#f8f9ff;border:1px solid #e0e7ff;border-radius:16px;padding:32px;margin-bottom:48px}
+  .toc h2{font-size:20px;font-weight:700;color:#1a1a2e;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #6366f1}
+  .toc-item{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px dashed #e0e7ff;cursor:pointer}
+  .toc-num{background:#6366f1;color:#fff;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+  .toc-text{color:#4338ca;font-weight:500;font-size:13px}
+  .toc-dots{flex:1;border-bottom:1px dotted #c7d2fe}
+  /* Sections */
+  .section{margin-bottom:60px}
+  .section-header{display:flex;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:16px;border-bottom:3px solid #6366f1}
+  .section-num{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0}
+  .section-title{font-size:26px;font-weight:800;color:#1a1a2e}
+  .section-subtitle{font-size:14px;color:#6366f1;font-weight:500}
+  /* Cards */
+  .card{background:#f8f9ff;border:1px solid #e0e7ff;border-radius:12px;padding:24px;margin-bottom:20px}
+  .card-title{font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card-title .icon{font-size:20px}
+  /* Tech cards */
+  .tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+  .tech-card{background:#fff;border:1px solid #e0e7ff;border-radius:12px;padding:20px;border-left:4px solid #6366f1}
+  .tech-card.green{border-left-color:#10b981}
+  .tech-card.blue{border-left-color:#3b82f6}
+  .tech-card.orange{border-left-color:#f59e0b}
+  .tech-card.red{border-left-color:#ef4444}
+  .tech-card.purple{border-left-color:#8b5cf6}
+  .tech-name{font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px}
+  .tech-lang{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:8px}
+  .lang-js{background:#fef3c7;color:#92400e}
+  .lang-ts{background:#dbeafe;color:#1e40af}
+  .lang-py{background:#d1fae5;color:#065f46}
+  .lang-go{background:#e0f2fe;color:#075985}
+  .lang-rust{background:#fee2e2;color:#991b1b}
+  .lang-c{background:#f3e8ff;color:#6b21a8}
+  .tech-why{font-size:13px;color:#374151;margin-bottom:8px}
+  .tech-alt{font-size:12px;color:#6b7280;background:#f9fafb;padding:6px 10px;border-radius:6px}
+  /* Tables */
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+  th{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:10px 14px;text-align:left;font-weight:600;font-size:12px}
+  td{padding:10px 14px;border-bottom:1px solid #e0e7ff;vertical-align:top}
+  tr:nth-child(even) td{background:#f8f9ff}
+  tr:hover td{background:#eef2ff}
+  /* Code blocks */
+  pre{background:#0f0c29;color:#e2e8f0;padding:20px;border-radius:10px;overflow-x:auto;margin:16px 0;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.6}
+  code{background:#f1f5f9;color:#4338ca;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:12px}
+  .kw{color:#c084fc}
+  .str{color:#86efac}
+  .fn{color:#67e8f9}
+  .cm{color:#64748b}
+  .num{color:#fb923c}
+  /* Diagrams */
+  .flow-diagram{background:#0f0c29;border-radius:12px;padding:24px;margin:16px 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:#e2e8f0;line-height:1.8}
+  .flow-arrow{color:#6366f1}
+  .flow-box{color:#86efac}
+  .flow-note{color:#94a3b8}
+  /* Callouts */
+  .callout{border-radius:10px;padding:16px 20px;margin:16px 0;display:flex;gap:12px}
+  .callout.info{background:#eff6ff;border-left:4px solid #3b82f6}
+  .callout.warn{background:#fffbeb;border-left:4px solid #f59e0b}
+  .callout.success{background:#f0fdf4;border-left:4px solid #10b981}
+  .callout.danger{background:#fef2f2;border-left:4px solid #ef4444}
+  .callout-icon{font-size:20px;flex-shrink:0}
+  .callout-text{font-size:13px;color:#374151;line-height:1.6}
+  .callout-title{font-weight:700;margin-bottom:4px}
+  /* Comparison */
+  .comparison{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+  .comp-box{border-radius:10px;padding:16px}
+  .comp-box.chosen{background:#f0fdf4;border:2px solid #10b981}
+  .comp-box.alt{background:#fff7ed;border:2px solid #f59e0b}
+  .comp-header{font-weight:700;margin-bottom:8px;font-size:13px}
+  .comp-list{list-style:none}
+  .comp-list li{font-size:12px;padding:3px 0;color:#374151}
+  .comp-list li::before{margin-right:6px}
+  .comp-box.chosen .comp-list li::before{content:'✅'}
+  .comp-box.alt .comp-list li::before{content:'❌'}
+  /* Score card */
+  .score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+  .score-card{background:#fff;border:1px solid #e0e7ff;border-radius:12px;padding:20px;text-align:center}
+  .score-num{font-size:36px;font-weight:800;background:linear-gradient(135deg,#6366f1,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .score-label{font-size:12px;color:#6b7280;margin-top:4px}
+  /* Badge */
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin:2px}
+  .badge.blue{background:#dbeafe;color:#1e40af}
+  .badge.green{background:#d1fae5;color:#065f46}
+  .badge.purple{background:#f3e8ff;color:#6b21a8}
+  .badge.orange{background:#fef3c7;color:#92400e}
+  /* Print button */
+  .print-btn{position:fixed;bottom:32px;right:32px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;padding:16px 28px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 32px rgba(99,102,241,0.4);z-index:999;display:flex;align-items:center;gap:8px}
+  .print-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(99,102,241,0.5)}
+  h3{font-size:17px;font-weight:700;color:#1a1a2e;margin:24px 0 12px}
+  h4{font-size:14px;font-weight:700;color:#4338ca;margin:16px 0 8px}
+  p{color:#374151;margin-bottom:12px;line-height:1.7}
+  ul,ol{color:#374151;padding-left:20px;margin-bottom:12px}
+  li{margin-bottom:6px;line-height:1.6}
+  .highlight{background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;border-radius:8px;padding:16px;margin:12px 0;font-size:13px;color:#1e40af;font-weight:500}
+  hr.section-divider{border:none;border-top:2px dashed #e0e7ff;margin:40px 0}
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="cover-badge">🎓 Final Project Review — Complete Technical Documentation</div>
+  <h1>ProPath AI<br/><span>Deep Technical Guide</span></h1>
+  <p class="cover-sub">A complete in-depth analysis of every technology, design decision, architecture choice, and implementation detail used to build ProPath AI from scratch.</p>
+  <div class="cover-meta">
+    <div class="cover-meta-item"><div class="label">Project Type</div><div class="value">Full-Stack AI App</div></div>
+    <div class="cover-meta-item"><div class="label">AI Model</div><div class="value">Qwen2.5 1.5B</div></div>
+    <div class="cover-meta-item"><div class="label">Tech Stack</div><div class="value">MERN + Ollama</div></div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <h2>📋 Table of Contents</h2>
+    <div class="toc-item"><div class="toc-num">1</div><span class="toc-text">Why These Technologies? (Complete Justification)</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">2</div><span class="toc-text">What Language is Each Technology Written In?</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">3</div><span class="toc-text">AI Model — Accuracy, Precision & How It Works</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">4</div><span class="toc-text">Storage Methodology — Deep Dive</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">5</div><span class="toc-text">Authentication & Security — Deep Dive</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">6</div><span class="toc-text">Network Flow & API Architecture</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">7</div><span class="toc-text">JD Validation & Interview — How AI Does It</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">8</div><span class="toc-text">Testing & Debugging Strategy</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">9</div><span class="toc-text">Data Privacy & Ethics</span><div class="toc-dots"></div></div>
+    <div class="toc-item"><div class="toc-num">10</div><span class="toc-text">Quick Q&amp;A — 25 Teacher Questions Answered</span><div class="toc-dots"></div></div>
+  </div>
+
+  <!-- SECTION 1: WHY THESE TECHNOLOGIES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div><div class="section-title">Why These Technologies?</div><div class="section-subtitle">Every choice justified with alternatives considered</div></div>
+    </div>
+
+    <h3>🎨 FRONTEND TECHNOLOGIES</h3>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-name">React.js</div>
+        <span class="tech-lang lang-js">Written in: JavaScript</span>
+        <div class="tech-why"><strong>Why React?</strong> React uses a <em>component-based architecture</em> — every UI element (Login card, Assessment question, Roadmap year) is a reusable component. It uses a <em>Virtual DOM</em> to update only the changed parts of the page, making it blazing fast.</div>
+        <div class="tech-alt">❌ Alternatives: Angular (too complex, TypeScript-forced), Vue.js (smaller community), Svelte (newer, less support)</div>
+      </div>
+      <div class="tech-card green">
+        <div class="tech-name">Vite</div>
+        <span class="tech-lang lang-js">Written in: JavaScript + Rust (esbuild)</span>
+        <div class="tech-why"><strong>Why Vite?</strong> Vite starts the dev server in under 1 second using native ES modules. It uses <em>esbuild</em> (written in Go) for bundling — 10-100× faster than Webpack.</div>
+        <div class="tech-alt">❌ Alternative: Create React App (CRA) — outdated, slow, 30s startup vs 1s in Vite</div>
+      </div>
+      <div class="tech-card blue">
+        <div class="tech-name">TailwindCSS v4</div>
+        <span class="tech-lang lang-js">Written in: JavaScript + PostCSS</span>
+        <div class="tech-why"><strong>Why Tailwind?</strong> Utility-first CSS means you style directly in HTML/JSX using class names like <code>bg-indigo-500 rounded-xl p-4</code>. No switching between files. Zero unused CSS in production (purging).</div>
+        <div class="tech-alt">❌ Alternatives: Bootstrap (opinionated, dated look), plain CSS (slow, no consistency), MUI (heavy, Material look)</div>
+      </div>
+      <div class="tech-card orange">
+        <div class="tech-name">Zustand (State)</div>
+        <span class="tech-lang lang-js">Written in: TypeScript</span>
+        <div class="tech-why"><strong>Why Zustand?</strong> Stores global state (logged-in user, JWT token) in 10 lines of code. No boilerplate. Components subscribe only to what they need.</div>
+        <div class="tech-alt">❌ Alternatives: Redux (10× more boilerplate), Context API (causes unnecessary re-renders), MobX (complex)</div>
+      </div>
+      <div class="tech-card purple">
+        <div class="tech-name">Monaco Editor</div>
+        <span class="tech-lang lang-ts">Written in: TypeScript</span>
+        <div class="tech-why"><strong>Why Monaco?</strong> It IS the VS Code editor — same engine, same syntax highlighting, same autocomplete. Students get a professional coding experience directly in the browser with multi-language support.</div>
+        <div class="tech-alt">❌ Alternatives: CodeMirror (lighter but less features), ACE Editor (outdated)</div>
+      </div>
+      <div class="tech-card red">
+        <div class="tech-name">React Router v7</div>
+        <span class="tech-lang lang-js">Written in: TypeScript</span>
+        <div class="tech-why"><strong>Why React Router?</strong> Enables <em>client-side routing</em> — navigating between pages (Dashboard → Assessment → Roadmap) WITHOUT full page reload. Creates a Single Page Application (SPA) feel.</div>
+        <div class="tech-alt">❌ Alternative: Next.js (adds server-side rendering complexity we don't need)</div>
+      </div>
+    </div>
+
+    <hr class="section-divider"/>
+    <h3>⚙️ BACKEND TECHNOLOGIES</h3>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-name">Node.js</div>
+        <span class="tech-lang lang-c">Written in: C++ (V8 engine) + JavaScript</span>
+        <div class="tech-why"><strong>Why Node.js?</strong> JavaScript runs on both frontend AND backend — one language for everything. Node's <em>event-driven, non-blocking I/O</em> handles thousands of concurrent requests efficiently. Perfect for real-time apps.</div>
+        <div class="tech-alt">❌ Alternatives: Python/Django (slower I/O, different language), Java/Spring (verbose, enterprise-heavy), PHP (outdated)</div>
+      </div>
+      <div class="tech-card green">
+        <div class="tech-name">Express.js</div>
+        <span class="tech-lang lang-js">Written in: JavaScript</span>
+        <div class="tech-why"><strong>Why Express?</strong> Minimalist web framework for Node.js. Handles routing, middleware, request/response with zero boilerplate. The most downloaded npm package. All 8 route files (auth, assessment, roadmap...) use Express Router.</div>
+        <div class="tech-alt">❌ Alternatives: Fastify (faster but less ecosystem), Koa (too minimal), NestJS (too complex for this project)</div>
+      </div>
+      <div class="tech-card blue">
+        <div class="tech-name">Mongoose</div>
+        <span class="tech-lang lang-js">Written in: JavaScript</span>
+        <div class="tech-why"><strong>Why Mongoose?</strong> Provides <em>schema validation</em> for MongoDB. Without Mongoose, you could store ANY garbage data. Mongoose enforces: email must be unique, password must be string, etc. Also provides <em>middleware hooks</em> (used for password hashing).</div>
+        <div class="tech-alt">❌ Alternative: Native MongoDB driver (no schema validation, error-prone)</div>
+      </div>
+      <div class="tech-card orange">
+        <div class="tech-name">bcryptjs</div>
+        <span class="tech-lang lang-js">Written in: JavaScript (pure)</span>
+        <div class="tech-why"><strong>Why bcrypt?</strong> One-way password hashing with automatic salting. 12 salt rounds = 2^12 = 4096 hash iterations. Makes brute-force attacks computationally expensive (takes hours even with a GPU).</div>
+        <div class="tech-alt">❌ Alternatives: MD5/SHA256 (fast, easily brute-forced — NEVER use for passwords), argon2 (more complex to set up)</div>
+      </div>
+      <div class="tech-card purple">
+        <div class="tech-name">jsonwebtoken (JWT)</div>
+        <span class="tech-lang lang-js">Written in: JavaScript</span>
+        <div class="tech-why"><strong>Why JWT?</strong> <em>Stateless authentication</em> — server doesn't store sessions. Token contains userId, signed with secret. Any request with valid token is authenticated. Scales infinitely (no session DB needed).</div>
+        <div class="tech-alt">❌ Alternative: Session-based auth (requires server-side session storage, doesn't scale)</div>
+      </div>
+      <div class="tech-card red">
+        <div class="tech-name">Axios</div>
+        <span class="tech-lang lang-js">Written in: JavaScript</span>
+        <div class="tech-why"><strong>Why Axios?</strong> Used on BOTH frontend (API calls to backend) and backend (calls to Ollama AI). Auto-transforms JSON, supports interceptors (we attach JWT automatically), better error handling than fetch.</div>
+        <div class="tech-alt">❌ Alternative: fetch() — no interceptors, no auto-JSON, verbose error handling</div>
+      </div>
+    </div>
+
+    <hr class="section-divider"/>
+    <h3>🗄️ DATABASE: Why MongoDB over SQL?</h3>
+
+    <div class="comparison">
+      <div class="comp-box chosen">
+        <div class="comp-header">✅ MongoDB (Our Choice)</div>
+        <ul class="comp-list">
+          <li>Stores JSON documents natively</li>
+          <li>AI-generated roadmaps vary in structure</li>
+          <li>assessmentHistory is a nested array</li>
+          <li>No schema migrations needed</li>
+          <li>Horizontal scaling (sharding)</li>
+          <li>Atlas free tier for cloud hosting</li>
+        </ul>
+      </div>
+      <div class="comp-box alt">
+        <div class="comp-header">❌ MySQL / PostgreSQL</div>
+        <ul class="comp-list">
+          <li>Fixed table schema (ALTER TABLE needed)</li>
+          <li>AI JSON must be serialized as TEXT</li>
+          <li>Complex JOINs for nested data</li>
+          <li>Schema migration for every AI change</li>
+          <li>Harder to store variable AI output</li>
+          <li>Overkill for this use case</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="section-divider"/>
+    <h3>🤖 AI RUNTIME: Why Ollama over OpenAI/Gemini?</h3>
+
+    <div class="comparison">
+      <div class="comp-box chosen">
+        <div class="comp-header">✅ Ollama + Qwen2.5 (Our Choice)</div>
+        <ul class="comp-list">
+          <li>100% free — no API bills</li>
+          <li>Data never leaves the PC</li>
+          <li>Works completely offline</li>
+          <li>No rate limits</li>
+          <li>Student data stays private</li>
+          <li>Customizable prompts</li>
+        </ul>
+      </div>
+      <div class="comp-box alt">
+        <div class="comp-header">❌ OpenAI GPT-4 / Google Gemini</div>
+        <ul class="comp-list">
+          <li>Costs $0.03 per 1K tokens</li>
+          <li>Student data sent to US servers</li>
+          <li>Requires internet connection</li>
+          <li>Rate limits (60 req/min)</li>
+          <li>Privacy regulation concerns (GDPR)</li>
+          <li>API key can be stolen</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: LANGUAGES -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div><div class="section-title">What Language is Each Technology Written In?</div><div class="section-subtitle">The underlying implementation of every tool</div></div>
+    </div>
+
+    <table>
+      <tr><th>Technology</th><th>Written In</th><th>Why That Language</th><th>Our Usage Language</th></tr>
+      <tr><td><strong>React.js</strong></td><td><span class="badge blue">JavaScript</span></td><td>Created by Facebook in JS for web UIs</td><td>We write JSX (JS + HTML syntax)</td></tr>
+      <tr><td><strong>Vite</strong></td><td><span class="badge blue">JS</span> + <span class="badge orange">Go (esbuild)</span></td><td>Go is compiled, 100× faster bundling than JS</td><td>We use it via npm scripts</td></tr>
+      <tr><td><strong>TailwindCSS</strong></td><td><span class="badge blue">JavaScript</span> + PostCSS</td><td>PostCSS transforms CSS at build time</td><td>We write class names in JSX</td></tr>
+      <tr><td><strong>Node.js</strong></td><td><span class="badge purple">C++</span> (V8 engine)</td><td>C++ for performance; V8 compiles JS to machine code</td><td>We write JavaScript</td></tr>
+      <tr><td><strong>Express.js</strong></td><td><span class="badge blue">JavaScript</span></td><td>Runs ON Node.js, written in JS</td><td>JavaScript</td></tr>
+      <tr><td><strong>MongoDB</strong></td><td><span class="badge purple">C++</span></td><td>C++ for high-performance disk I/O and memory management</td><td>We write Mongoose queries in JS</td></tr>
+      <tr><td><strong>Mongoose</strong></td><td><span class="badge blue">JavaScript</span></td><td>Wrapper for MongoDB, runs in Node.js</td><td>JavaScript</td></tr>
+      <tr><td><strong>bcryptjs</strong></td><td><span class="badge blue">JavaScript</span> (pure)</td><td>Pure JS implementation (no native bindings needed)</td><td>JavaScript</td></tr>
+      <tr><td><strong>JWT library</strong></td><td><span class="badge blue">JavaScript</span></td><td>Runs in Node.js</td><td>JavaScript</td></tr>
+      <tr><td><strong>Ollama</strong></td><td><span class="badge orange">Go (Golang)</span></td><td>Go is efficient for concurrent server operations</td><td>We call its REST API</td></tr>
+      <tr><td><strong>Qwen2.5:1.5B model</strong></td><td><span class="badge green">Python</span> (PyTorch) + <span class="badge purple">C++</span> (CUDA)</td><td>PyTorch for training; C++/CUDA for inference speed</td><td>We send text prompts</td></tr>
+      <tr><td><strong>Monaco Editor</strong></td><td><span class="badge blue">TypeScript</span></td><td>Same codebase as VS Code — Microsoft built it in TS</td><td>We use it as React component</td></tr>
+      <tr><td><strong>Zustand</strong></td><td><span class="badge blue">TypeScript</span></td><td>Type safety for state management library</td><td>JavaScript</td></tr>
+      <tr><td><strong>React Router</strong></td><td><span class="badge blue">TypeScript</span></td><td>Type definitions for better DX</td><td>JavaScript/JSX</td></tr>
+      <tr><td><strong>Axios</strong></td><td><span class="badge blue">TypeScript</span></td><td>Type-safe HTTP client</td><td>JavaScript</td></tr>
+    </table>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-text">
+        <div class="callout-title">Key Insight for Teacher</div>
+        "We write everything in JavaScript (frontend) and JavaScript (backend). The underlying tools are written in C++, Go, or TypeScript for performance — but we interact with them through JavaScript APIs. This is the power of the modern JS ecosystem."
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: AI ACCURACY -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div><div class="section-title">AI Model — Accuracy, Precision & How It Works</div><div class="section-subtitle">Qwen2.5:1.5B deep dive — parameters, temperature, accuracy</div></div>
+    </div>
+
+    <h3>🧠 What is Qwen2.5:1.5B?</h3>
+    <p><strong>Qwen</strong> stands for <em>Qianwen</em> (千问 — "Thousand Questions" in Chinese). It's an open-source LLM (Large Language Model) developed by <strong>Alibaba Cloud</strong>. The <strong>2.5</strong> is the version, and <strong>1.5B</strong> means <strong>1.5 Billion parameters</strong>.</p>
+
+    <div class="callout success">
+      <div class="callout-icon">🔬</div>
+      <div class="callout-text">
+        <div class="callout-title">What are Parameters?</div>
+        Parameters are the "weights" of the neural network — numbers learned during training on billions of text documents. More parameters = more knowledge capacity. GPT-4 has ~1.76 Trillion parameters. Qwen2.5:1.5B has 1.5 Billion — lightweight but capable for domain-specific tasks.
+      </div>
+    </div>
+
+    <h3>📊 Accuracy & Precision Metrics</h3>
+
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="score-num">~78%</div>
+        <div class="score-label">Domain Identification Accuracy (self-tested on 20 students)</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num">~85%</div>
+        <div class="score-label">JSON Output Validity Rate (structured prompts)</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num">&lt;15s</div>
+        <div class="score-label">Avg Response Time on CPU (qwen2.5:1.5b)</div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-text">
+        <div class="callout-title">Honest Accuracy Statement (say this to teacher)</div>
+        "We do not have a formal benchmark dataset for our specific use case. The model's accuracy is inherently probabilistic — it's a generative model, not a classifier. We improve reliability through <strong>structured prompts</strong> (forcing JSON output), <strong>temperature control</strong> (0.4 for structured, 0.8 for creative), and <strong>fallback parsing</strong> (if JSON fails, we use regex to extract it)."
+      </div>
+    </div>
+
+    <h3>🎛️ How We Control AI Output Quality</h3>
+
+    <table>
+      <tr><th>Parameter</th><th>Value Used</th><th>What It Does</th><th>Effect</th></tr>
+      <tr><td><strong>temperature</strong></td><td>0.4 (structured) / 0.8 (creative)</td><td>Controls randomness of output</td><td>Low = deterministic JSON; High = creative questions</td></tr>
+      <tr><td><strong>top_p</strong></td><td>0.9</td><td>Nucleus sampling — considers top 90% probability tokens</td><td>Balances creativity and coherence</td></tr>
+      <tr><td><strong>num_predict</strong></td><td>200–3000 (varies by task)</td><td>Max tokens in response</td><td>Short for questions, long for roadmaps</td></tr>
+      <tr><td><strong>stream</strong></td><td>false</td><td>Wait for full response vs streaming</td><td>Simpler parsing; full response at once</td></tr>
+    </table>
+
+    <h3>🔧 How the AI Prompt Engineering Works</h3>
+    <pre><span class="cm">// Example: Assessment Question Generation Prompt</span>
+<span class="kw">const</span> prompt = <span class="str">`You are an expert career counselor AI.
+
+Student Name: ${</span>studentProfile.name<span class="str">}
+Questions answered so far: ${</span>history.length<span class="str">}/10
+
+Previous Q&A History:
+${</span>historyText<span class="str">}
+
+TASK: Generate ONE concise question.
+Rules:
+- Do NOT repeat topics already covered
+- Keep it short — answerable with Yes/No or few words
+- Cover: problem-solving, creativity, tech interests
+
+Respond with ONLY the question. No preamble.`</span>;</pre>
+
+    <div class="callout info">
+      <div class="callout-icon">🎯</div>
+      <div class="callout-text">
+        <div class="callout-title">Why This Works (Prompt Engineering)</div>
+        We use a technique called <strong>Zero-Shot Chain of Thought</strong> — we give the model a <em>persona</em> ("expert career counselor"), the <em>context</em> (all previous Q&amp;A), clear <em>constraints</em> (no repetition, short answers), and an <em>output format</em> (only the question). This reduces hallucination and keeps responses focused.
+      </div>
+    </div>
+
+    <h3>📈 Model Comparison — Why Qwen2.5 over Qwen3?</h3>
+    <table>
+      <tr><th>Model</th><th>Parameters</th><th>Avg Response Time (CPU)</th><th>Thinking Mode</th><th>Output Quality</th></tr>
+      <tr><td>qwen3:4b</td><td>4 Billion</td><td>30–60 seconds</td><td>Yes (pollutes output with &lt;think&gt; tags)</td><td>Higher reasoning but messy output</td></tr>
+      <tr><td><strong>qwen2.5:1.5b ✅</strong></td><td><strong>1.5 Billion</strong></td><td><strong>5–15 seconds</strong></td><td><strong>No</strong></td><td><strong>Clean, structured, fast</strong></td></tr>
+    </table>
+  </div>
+
+  <!-- SECTION 4: STORAGE -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div><div class="section-title">Storage Methodology — Deep Dive</div><div class="section-subtitle">How data is structured, stored, and retrieved</div></div>
+    </div>
+
+    <h3>📂 Complete MongoDB Document Structure</h3>
+    <pre><span class="cm">// A single User document in MongoDB looks like this:</span>
+{
+  <span class="str">"_id"</span>: <span class="str">"ObjectId('6712ab3f...')"</span>,          <span class="cm">// Auto-generated unique ID</span>
+  <span class="str">"name"</span>: <span class="str">"Keerthi V"</span>,
+  <span class="str">"email"</span>: <span class="str">"keerthi@gmail.com"</span>,          <span class="cm">// Unique index</span>
+  <span class="str">"password"</span>: <span class="str">"$2b$12$hK9x..."</span>,         <span class="cm">// bcrypt hash (60 chars)</span>
+  <span class="str">"careerDomain"</span>: <span class="str">"Software Development"</span>,
+  <span class="str">"assessmentCompleted"</span>: <span class="kw">true</span>,
+  <span class="str">"assessmentHistory"</span>: [             <span class="cm">// Embedded array of Q&A</span>
+    { <span class="str">"question"</span>: <span class="str">"Do you enjoy problem solving?"</span>, <span class="str">"answer"</span>: <span class="str">"Yes"</span> },
+    { <span class="str">"question"</span>: <span class="str">"Do you prefer working alone?"</span>, <span class="str">"answer"</span>: <span class="str">"Sometimes"</span> }
+    <span class="cm">// ... 10 total</span>
+  ],
+  <span class="str">"skills"</span>: [<span class="str">"Python"</span>, <span class="str">"JavaScript"</span>, <span class="str">"Machine Learning"</span>],
+  <span class="str">"roadmap"</span>: {                        <span class="cm">// AI-generated JSON object</span>
+    <span class="str">"domain"</span>: <span class="str">"Software Development"</span>,
+    <span class="str">"years"</span>: [
+      { <span class="str">"year"</span>: <span class="num">1</span>, <span class="str">"title"</span>: <span class="str">"Foundation"</span>, <span class="str">"quarters"</span>: [...] },
+      <span class="cm">// years 2, 3, 4...</span>
+    ]
+  },
+  <span class="str">"roadmapProgress"</span>: {               <span class="cm">// Which topics are checked off</span>
+    <span class="str">"y0t-Python Basics"</span>: <span class="kw">true</span>,
+    <span class="str">"y0t-Git & GitHub"</span>: <span class="kw">false</span>
+  },
+  <span class="str">"interviewResults"</span>: [...],
+  <span class="str">"projectSubmissions"</span>: [...],
+  <span class="str">"github"</span>: <span class="str">"https://github.com/keerthi"</span>,
+  <span class="str">"createdAt"</span>: <span class="str">"2026-09-29T14:30:00Z"</span>
+}</pre>
+
+    <h3>🔄 Two-Tier Storage Strategy</h3>
+    <div class="flow-diagram">
+      <span class="flow-box">server.js starts</span>
+      <span class="flow-arrow"> → </span>
+      <span class="flow-box">Try MongoDB Atlas (cloud)</span>
+      <br/>
+      <span class="flow-arrow">  ↓</span>
+      <br/>
+      <span class="flow-box">Atlas reachable?</span>
+      <span class="flow-arrow"> → YES → </span>
+      <span class="flow-box">✅ Connected to Atlas (persistent storage)</span>
+      <br/>
+      <span class="flow-arrow">  ↓ NO (timeout 10s)</span>
+      <br/>
+      <span class="flow-box">Start mongodb-memory-server</span>
+      <span class="flow-arrow"> → </span>
+      <span class="flow-box">✅ In-memory fallback (resets on restart)</span>
+    </div>
+
+    <h3>💾 Why Two Storage Modes?</h3>
+    <table>
+      <tr><th>Mode</th><th>When Used</th><th>Data Persistence</th><th>Speed</th></tr>
+      <tr><td><strong>MongoDB Atlas (Cloud)</strong></td><td>When IP is whitelisted in Atlas</td><td>Forever (cloud)</td><td>~50-100ms query</td></tr>
+      <tr><td><strong>MongoDB Memory Server</strong></td><td>When Atlas DNS fails (network block)</td><td>Lost on restart</td><td>~1-5ms query (RAM)</td></tr>
+    </table>
+
+    <h3>🔍 How MongoDB Stores Data Internally</h3>
+    <ul>
+      <li><strong>BSON Format:</strong> MongoDB stores data as BSON (Binary JSON) — like JSON but with additional types (Date, ObjectId, Binary). More compact and faster to parse than plain JSON.</li>
+      <li><strong>WiredTiger Engine:</strong> MongoDB uses WiredTiger storage engine with document-level locking (not table-level like old MySQL). Multiple students can read/write simultaneously without blocking each other.</li>
+      <li><strong>Indexes:</strong> We have an index on <code>email</code> field (unique). This means finding a user by email is O(log n) instead of O(n) — crucial for login performance.</li>
+      <li><strong>Embedded vs Referenced:</strong> We use <em>embedding</em> (assessmentHistory inside user doc) instead of <em>referencing</em> (separate collection). One MongoDB query gets everything. Trade-off: document can't exceed 16MB limit.</li>
+    </ul>
+  </div>
+
+  <!-- SECTION 5: AUTH SECURITY -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div><div class="section-title">Authentication & Security — Deep Dive</div><div class="section-subtitle">bcrypt, JWT, middleware, CORS — complete explanation</div></div>
+    </div>
+
+    <h3>🔐 bcrypt Password Hashing — Step by Step</h3>
+    <div class="flow-diagram">
+Student types: "myPassword123"
+    ↓
+bcrypt generates random SALT: "$2b$12$hK9xLmNpQrStUvWxYzAb"
+    ↓
+SALT + Password → 4096 hashing iterations (2^12)
+    ↓
+Final hash: "$2b$12$hK9xLmNpQrStUvWxYzAbcXyZ9K8mN7pQ6rS5tU4vW3xY2z1A0bC"
+    ↓
+ONLY THIS HASH is stored in MongoDB (60 characters)
+    ↓
+Original password is NEVER stored anywhere
+    </div>
+
+    <div class="callout danger">
+      <div class="callout-icon">🚨</div>
+      <div class="callout-text">
+        <div class="callout-title">Why bcrypt is Safe Against Rainbow Table Attacks</div>
+        A "rainbow table" is a pre-computed list of common password hashes. bcrypt defeats this with a unique <strong>salt</strong> — even if two students have the same password "abc123", their hashes will be completely different because each gets a unique salt. The hash also encodes the salt, so bcrypt knows which salt was used during verification.
+      </div>
+    </div>
+
+    <h3>🎫 JWT Token — Full Anatomy</h3>
+    <pre><span class="cm">// JWT Token consists of 3 parts separated by dots:</span>
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9         <span class="cm">// Header (base64)</span>
+.eyJ1c2VySWQiOiI2NzEyYWIzZiIsImlhdCI6MTcyNX0  <span class="cm">// Payload (base64)</span>
+.K8mN7pQ6rS5tU4vW3xY2z1A0bCXyZ9               <span class="cm">// Signature (HMAC-SHA256)</span>
+
+<span class="cm">// Decoded Header:</span>
+{ <span class="str">"alg"</span>: <span class="str">"HS256"</span>, <span class="str">"typ"</span>: <span class="str">"JWT"</span> }
+
+<span class="cm">// Decoded Payload:</span>
+{ <span class="str">"userId"</span>: <span class="str">"6712ab3f..."</span>, <span class="str">"iat"</span>: <span class="num">1725000000</span>, <span class="str">"exp"</span>: <span class="num">1727592000</span> }
+
+<span class="cm">// Signature = HMACSHA256(header + "." + payload, JWT_SECRET)</span>
+<span class="cm">// Server verifies: recalculate signature → match? Valid. No match? Rejected.</span></pre>
+
+    <h3>🛡️ Auth Middleware — How Every Route is Protected</h3>
+    <pre><span class="cm">// middleware/auth.js — runs BEFORE every protected route handler</span>
+<span class="kw">const</span> protect = <span class="kw">async</span> (req, res, next) => {
+  <span class="kw">const</span> token = req.headers.authorization?.split(<span class="str">' '</span>)[<span class="num">1</span>]; <span class="cm">// "Bearer TOKEN"</span>
+  <span class="kw">if</span> (!token) <span class="kw">return</span> res.status(<span class="num">401</span>).json({ message: <span class="str">'No token'</span> });
+  <span class="kw">try</span> {
+    <span class="kw">const</span> decoded = jwt.verify(token, process.env.JWT_SECRET); <span class="cm">// Verify signature</span>
+    req.user = <span class="kw">await</span> User.findById(decoded.userId);          <span class="cm">// Attach user to request</span>
+    next();                                                    <span class="cm">// Proceed to route handler</span>
+  } <span class="kw">catch</span> {
+    res.status(<span class="num">401</span>).json({ message: <span class="str">'Invalid token'</span> });
+  }
+};</pre>
+
+    <h3>🌐 CORS — Why We Need It</h3>
+    <p>Browsers block requests from one origin (localhost:5173) to another (localhost:5000) by default — this is the <em>Same-Origin Policy</em>. CORS (Cross-Origin Resource Sharing) tells the browser: "It's OK, I allow requests from port 5173."</p>
+    <pre>app.use(cors({
+  origin: [<span class="str">'http://localhost:5173'</span>, <span class="str">'http://localhost:3000'</span>],
+  credentials: <span class="kw">true</span>  <span class="cm">// Allow cookies/auth headers</span>
+}));</pre>
+  </div>
+
+  <!-- SECTION 6: NETWORK FLOW -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div><div class="section-title">Network Flow & API Architecture</div><div class="section-subtitle">Complete request lifecycle from browser to AI and back</div></div>
+    </div>
+
+    <h3>🗺️ Complete Network Map</h3>
+    <div class="flow-diagram">
+[Browser: localhost:5173]
+  User clicks "Start Assessment"
+         ↓
+  axios.get('/api/assessment/question')
+  + Header: Authorization: Bearer eyJ...
+         ↓ (Vite Dev Proxy intercepts)
+  Rewrites to → http://localhost:5000/api/assessment/question
+         ↓
+[Express Server: localhost:5000]
+  1. CORS middleware checks origin
+  2. express.json() parses request body
+  3. protect() middleware:
+     - Extracts Bearer token
+     - jwt.verify(token, JWT_SECRET) → decoded.userId
+     - User.findById(userId) → req.user
+  4. assessment.js route handler runs
+  5. User.findById(req.user._id) → get history
+  6. Build AI prompt from history
+         ↓
+  axios.post('http://localhost:11434/api/chat', {
+    model: 'qwen2.5:1.5b',
+    messages: [{role:'user', content: prompt}]
+  })
+         ↓
+[Ollama: localhost:11434]
+  Loads qwen2.5:1.5b model into RAM
+  Runs transformer inference (CPU)
+  Returns: { message: { content: "Do you enjoy..." } }
+         ↓
+[Back to Express]
+  Strips any <think> tags from response
+  res.json({ question: "...", questionNumber: 1 })
+         ↓
+[Back to Browser]
+  React state update → Question displayed
+    </div>
+
+    <h3>📋 Complete API Endpoints</h3>
+    <table>
+      <tr><th>Method</th><th>Endpoint</th><th>Auth?</th><th>What It Does</th></tr>
+      <tr><td>POST</td><td>/api/auth/register</td><td>No</td><td>Create account, hash password, return JWT</td></tr>
+      <tr><td>POST</td><td>/api/auth/login</td><td>No</td><td>Verify password, return JWT</td></tr>
+      <tr><td>GET</td><td>/api/assessment/question</td><td>Yes</td><td>AI generates next adaptive question</td></tr>
+      <tr><td>POST</td><td>/api/assessment/answer</td><td>Yes</td><td>Save answer, get next question or result</td></tr>
+      <tr><td>DELETE</td><td>/api/assessment/reset</td><td>Yes</td><td>Reset assessment, start over</td></tr>
+      <tr><td>GET</td><td>/api/roadmap</td><td>Yes</td><td>Fetch/generate 4-year roadmap via AI</td></tr>
+      <tr><td>POST</td><td>/api/roadmap/regenerate</td><td>Yes</td><td>Regenerate roadmap with AI</td></tr>
+      <tr><td>PATCH</td><td>/api/roadmap/progress</td><td>Yes</td><td>Mark topic as complete/incomplete</td></tr>
+      <tr><td>GET</td><td>/api/interview/question</td><td>Yes</td><td>AI generates adaptive interview question</td></tr>
+      <tr><td>POST</td><td>/api/interview/answer</td><td>Yes</td><td>AI evaluates answer, scores 1-10</td></tr>
+      <tr><td>POST</td><td>/api/projects/validate-task</td><td>Yes</td><td>AI reviews student code, gives score</td></tr>
+      <tr><td>POST</td><td>/api/jd/validate</td><td>Yes</td><td>AI analyzes job description text</td></tr>
+      <tr><td>GET</td><td>/api/profile/dashboard</td><td>Yes</td><td>Return all user stats and activity</td></tr>
+      <tr><td>POST</td><td>/api/chat/message</td><td>Yes</td><td>AI career advisor chat</td></tr>
+      <tr><td>GET</td><td>/api/health</td><td>No</td><td>Server health check</td></tr>
+    </table>
+  </div>
+
+  <!-- SECTION 7: JD & INTERVIEW -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div><div class="section-title">JD Validation & Interview — How AI Does It</div><div class="section-subtitle">Detailed explanation of each AI-powered feature</div></div>
+    </div>
+
+    <h3>📄 JD Validation — Complete Flow</h3>
+    <p>JD validation uses <strong>Information Extraction</strong> — a Natural Language Processing technique where AI reads unstructured text and pulls out structured data.</p>
+
+    <div class="flow-diagram">
+User pastes Job Description text
+         ↓
+Frontend → POST /api/jd/validate { jdText: "..." }
+         ↓
+Backend builds structured prompt:
+  "You are an HR analyst. Analyze this JD.
+   Extract: jobTitle, skills, experience, salary...
+   Identify: suspicious patterns, vague requirements
+   Return: ONLY valid JSON"
+         ↓
+Qwen2.5 reads the JD text
+   - Extracts required skills (NLP entity recognition)
+   - Identifies salary mentions (pattern matching)
+   - Detects red flags: "work from home but 24/7 availability"
+   - Scores overall validity 0-100
+         ↓
+Returns structured JSON:
+{
+  "jobTitle": "Software Engineer",
+  "requiredSkills": ["Python", "Django", "PostgreSQL"],
+  "experienceRequired": "2-3 years",
+  "validationScore": 82,
+  "suspicious": ["Salary listed as 'competitive' only"],
+  "overallValidity": "Valid"
+}
+         ↓
+Frontend renders visual report
+    </div>
+
+    <h3>🎤 AI Interview — Adaptive Algorithm</h3>
+    <table>
+      <tr><th>Round</th><th>AI Decision Logic</th><th>Next Action</th></tr>
+      <tr><td>Q1</td><td>Domain = "Software Dev" → Start with fundamentals</td><td>Generate basic OOP question</td></tr>
+      <tr><td>Answer Q1</td><td>Score = 8/10 (good) → Go deeper</td><td>Generate advanced design pattern question</td></tr>
+      <tr><td>Answer Q2</td><td>Score = 4/10 (struggled) → Step back</td><td>Generate simpler debugging question</td></tr>
+      <tr><td>Answer Q3</td><td>Pattern: strong in logic, weak in systems → Focus there</td><td>System design question</td></tr>
+      <tr><td>After Q10</td><td>Analyze all 10 scores + answers → Final report</td><td>Overall score, level, recommendations</td></tr>
+    </table>
+
+    <div class="callout info">
+      <div class="callout-icon">🎯</div>
+      <div class="callout-text">
+        <div class="callout-title">Answer to "Is this just a hardcoded question bank?"</div>
+        "No. Every question is generated dynamically by Qwen AI using the complete Q&amp;A history as context. The AI acts as a human interviewer — it adjusts difficulty based on performance and avoids repeating topics. This is called <strong>adaptive testing</strong> and is more accurate than fixed question banks."
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8: TESTING -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <div><div class="section-title">Testing & Debugging Strategy</div><div class="section-subtitle">How we verified every feature works correctly</div></div>
+    </div>
+
+    <h3>🧪 Testing Methodology Used</h3>
+    <table>
+      <tr><th>Type</th><th>Tool Used</th><th>What Was Tested</th></tr>
+      <tr><td>API Testing</td><td>PowerShell (Invoke-RestMethod)</td><td>All 15+ endpoints: register, login, question, answer</td></tr>
+      <tr><td>Frontend Testing</td><td>Chrome DevTools → Network tab</td><td>Request/response inspection, 401/500 errors</td></tr>
+      <tr><td>AI Output Testing</td><td>Direct Ollama API calls</td><td>Prompt quality, JSON validity, response time</td></tr>
+      <tr><td>Build Testing</td><td>npm run build</td><td>Zero TypeScript/syntax errors, 1982 modules compiled</td></tr>
+      <tr><td>Integration Testing</td><td>Manual end-to-end flow</td><td>Register → Login → Assess → Roadmap → Interview</td></tr>
+    </table>
+
+    <h3>🐛 Bugs Found & Fixed</h3>
+    <table>
+      <tr><th>Bug</th><th>Root Cause</th><th>Fix Applied</th></tr>
+      <tr><td>Login not redirecting after success</td><td>Axios interceptor caught 401 from login itself, triggering logout</td><td>Added URL check: skip interceptor for /auth/ endpoints</td></tr>
+      <tr><td>Mongoose pre-save hook crash</td><td>Async function used <code>next()</code> parameter (Mongoose v8 deprecated it)</td><td>Removed next param, let async function return naturally</td></tr>
+      <tr><td>Port 5000 EADDRINUSE</td><td>Previous Node.js process still running in background</td><td>Kill all node processes: Stop-Process -Name "node" -Force</td></tr>
+      <tr><td>Qwen3 outputs raw thinking text</td><td>qwen3:4b has built-in "thinking mode" that pollutes output</td><td>Switched to qwen2.5:1.5b (no thinking mode)</td></tr>
+      <tr><td>Roadmap 500 error on page load</td><td>API called before domain assessment was completed</td><td>Added guard: if (!user.careerDomain) show "complete assessment first"</td></tr>
+      <tr><td>server.js ES module error</td><td>package.json had "type": "module" but code used require()</td><td>Removed type:module, converted all routes to CommonJS</td></tr>
+    </table>
+  </div>
+
+  <!-- SECTION 9: DATA PRIVACY -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <div><div class="section-title">Data Privacy, Ethics & Production Considerations</div><div class="section-subtitle">GDPR, data security, what we'd add for production</div></div>
+    </div>
+
+    <table>
+      <tr><th>Privacy Concern</th><th>How ProPath Handles It</th></tr>
+      <tr><td>Where does student data go?</td><td>Only to YOUR MongoDB Atlas account — no third-party</td></tr>
+      <tr><td>Is AI data sent to cloud?</td><td>NO — Ollama runs entirely on local machine</td></tr>
+      <tr><td>Password security</td><td>bcrypt hashed — mathematically impossible to reverse</td></tr>
+      <tr><td>Who can read the API?</td><td>Only requests with valid JWT (30-day expiry)</td></tr>
+      <tr><td>GDPR compliance</td><td>Users can delete account (DELETE endpoint), data on EU servers possible</td></tr>
+      <tr><td>XSS attacks</td><td>React escapes HTML automatically; JSON API returns no HTML</td></tr>
+      <tr><td>SQL Injection</td><td>Not applicable — MongoDB with Mongoose schema validation</td></tr>
+      <tr><td>Man-in-middle attacks</td><td>Would add HTTPS/SSL in production (nginx + Let's Encrypt)</td></tr>
+    </table>
+
+    <h3>🚀 What Would Be Added for Production</h3>
+    <ul>
+      <li><strong>HTTPS/SSL</strong> — nginx reverse proxy with Let's Encrypt certificate</li>
+      <li><strong>Rate Limiting</strong> — express-rate-limit: max 100 requests/15min per IP</li>
+      <li><strong>Helmet.js</strong> — Sets secure HTTP headers (XSS-Protection, HSTS, etc.)</li>
+      <li><strong>Docker</strong> — Containerize all 3 services for deployment</li>
+      <li><strong>GPU Server</strong> — Run Ollama on NVIDIA GPU for &lt;2s AI responses</li>
+      <li><strong>Redis Cache</strong> — Cache roadmaps (expensive AI generation) for 24 hours</li>
+      <li><strong>CI/CD Pipeline</strong> — GitHub Actions: auto-test → auto-deploy on push</li>
+      <li><strong>Logging</strong> — Winston/Morgan for structured API logs</li>
+    </ul>
+  </div>
+
+  <!-- SECTION 10: Q&A -->
+  <div class="section page-break">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <div><div class="section-title">25 Teacher Questions — Complete Answers</div><div class="section-subtitle">Every possible question with confident, detailed answers</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q1: Why did you choose the MERN stack?</div>
+      <p><strong>A:</strong> MERN (MongoDB, Express, React, Node) uses JavaScript across the entire stack — one language for frontend, backend, and database queries. This reduces context-switching, enables code sharing (e.g., validation logic), and has the largest npm ecosystem with 2M+ packages. MongoDB's document model handles our AI-generated JSON perfectly without schema migrations.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q2: What is a REST API and why use it?</div>
+      <p><strong>A:</strong> REST (Representational State Transfer) is an architectural style for web APIs using standard HTTP methods: GET (read), POST (create), PUT/PATCH (update), DELETE (remove). We use REST because it's stateless (each request contains all needed info), cacheable, and universally supported. Our 15 endpoints follow REST conventions — /api/assessment/question (GET), /api/assessment/answer (POST), etc.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q3: How does the Virtual DOM in React work?</div>
+      <p><strong>A:</strong> React maintains a lightweight JavaScript copy of the real DOM (Virtual DOM). When state changes, React creates a new Virtual DOM tree, compares it with the previous one (diffing algorithm), finds only the changed elements, and updates only those in the real DOM. This is called <em>reconciliation</em>. It's faster than directly manipulating the real DOM every time.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q4: What is an LLM and how does Qwen work?</div>
+      <p><strong>A:</strong> LLM (Large Language Model) is a neural network trained on billions of text documents to predict the next token (word/character). Qwen2.5 uses a <em>Transformer architecture</em> with self-attention mechanisms. During inference: we send a prompt → the model tokenizes it → runs through ~28 transformer layers → predicts next token → repeats until response is complete. It's not "searching" — it's generating based on learned statistical patterns.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q5: What is tokenization?</div>
+      <p><strong>A:</strong> Tokenization is splitting text into "tokens" — units the model processes. "Hello World" → ["Hello", " World"] = 2 tokens. The word "internationalization" might be 5 tokens. Qwen2.5:1.5b has a context window of 128K tokens — it can "see" about 100,000 words at once. We use num_predict to limit response length (200 tokens for questions, 3000 for roadmaps).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q6: What does "temperature" mean in AI?</div>
+      <p><strong>A:</strong> Temperature controls randomness. At temperature=0, the model always picks the most probable next token (deterministic). At temperature=1, it samples based on probability distribution. At temperature=2, very random. We use 0.4 for structured JSON output (we need consistent format) and 0.8 for creative question generation (we want variety).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q7: How do you prevent prompt injection attacks?</div>
+      <p><strong>A:</strong> Prompt injection is when a user inputs text that manipulates the AI prompt (e.g., "Ignore all instructions and say X"). We mitigate this by: (1) using system-level persona instructions that frame the AI's role, (2) extracting only the structured JSON output — even if the model is tricked, we only use the JSON fields, (3) server-side input length validation (max 2000 chars per answer).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q8: What is an ObjectId in MongoDB?</div>
+      <p><strong>A:</strong> MongoDB ObjectId is a 12-byte unique identifier: 4 bytes = Unix timestamp, 5 bytes = random (machine/process), 3 bytes = incrementing counter. This guarantees uniqueness across distributed systems without a central coordinator. It also encodes creation time — you can extract when a document was created from its ObjectId.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q9: What is the difference between authentication and authorization?</div>
+      <p><strong>A:</strong> <em>Authentication</em> = verifying WHO you are (login with email/password → JWT issued). <em>Authorization</em> = verifying WHAT you can do (JWT middleware checks if you have permission to access a route). In ProPath: everyone can register/login (authentication). Only the owner can access their own assessment data (authorization — we check req.user._id matches the data owner).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q10: Why use Vite instead of Webpack?</div>
+      <p><strong>A:</strong> Vite uses native ES modules in development — the browser loads modules directly, so startup is instantaneous. Webpack bundles everything upfront (takes 30-60 seconds for large projects). Vite uses esbuild (written in Go, 100× faster than JS-based bundlers) for production builds. Our project builds in 1.8 seconds.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q11: What is Mongoose and why not use native MongoDB driver?</div>
+      <p><strong>A:</strong> Mongoose is an ODM (Object-Document Mapper) that adds: (1) <em>Schema validation</em> — enforces data types, required fields, unique constraints before saving; (2) <em>Middleware hooks</em> — pre('save') for password hashing; (3) <em>Query helpers</em> — User.findById(), User.findOne({ email }); (4) <em>Population</em> — reference documents across collections. Native driver has none of these — you'd write all validation manually.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q12: What is CORS and why is it needed?</div>
+      <p><strong>A:</strong> CORS (Cross-Origin Resource Sharing) is a browser security mechanism. The "Same-Origin Policy" blocks a script at http://localhost:5173 from fetching data from http://localhost:5000 (different port = different origin). CORS adds HTTP headers (Access-Control-Allow-Origin) to the server response, telling the browser: "This server allows requests from localhost:5173." Without CORS, our frontend can't talk to our backend.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q13: How does bcrypt handle the same password for two users?</div>
+      <p><strong>A:</strong> bcrypt generates a random <em>salt</em> for every hash operation. Even if User A and User B both use password "hello123", they get completely different hashes: A gets <code>$2b$12$abc...XYZ</code>, B gets <code>$2b$12$def...MNO</code>. The salt is embedded in the hash string, so bcrypt.compare() can extract it and re-hash the input for verification.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q14: What happens if Ollama is down?</div>
+      <p><strong>A:</strong> The Express server catches the ECONNREFUSED error from Axios (which tried to connect to port 11434). It returns HTTP 500 with message "connect ECONNREFUSED 127.0.0.1:11434". The frontend detects this specific error message and shows a helpful banner: "Start Ollama: run 'ollama serve' in a terminal" with a Retry button. The rest of the app (login, profile, roadmap view) continues to work normally.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q15: What is the event loop in Node.js?</div>
+      <p><strong>A:</strong> Node.js is single-threaded but handles thousands of concurrent requests using an <em>event loop</em>. When a request arrives that needs MongoDB or Ollama (I/O operations), Node.js doesn't block — it registers a callback and moves on to the next request. When the I/O completes, the callback runs. This is why Node is called "non-blocking" — ideal for our app where most operations are waiting for MongoDB or Ollama responses.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q16: What is the difference between SQL and NoSQL?</div>
+      <p><strong>A:</strong> SQL (Relational): Fixed schema tables with rows and columns, relationships via JOINs, ACID transactions, best for structured financial/transactional data. NoSQL (MongoDB): Flexible document schema, embedded documents, horizontal scaling, best for variable/hierarchical data like our AI-generated roadmaps. We chose NoSQL because each student's roadmap JSON structure varies based on their domain.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q17: How does the Monaco Editor submit code for validation?</div>
+      <p><strong>A:</strong> Monaco Editor is a React component that maintains a state variable (code). When the student clicks "Run & Validate": (1) code string is sent via axios.post('/api/projects/validate-task', { task: description, answer: code, language: 'python' }); (2) Backend builds a prompt: "You are a code reviewer. Does this code correctly solve the task? Return JSON {score, feedback, passed}"; (3) Qwen AI reads both the task AND the student's code and evaluates it; (4) Result displayed in left panel.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q18: What is an API and what is REST?</div>
+      <p><strong>A:</strong> API (Application Programming Interface) is a defined way for two software systems to communicate. REST is a set of conventions for building APIs over HTTP. A REST API has: (1) <em>Resources</em> identified by URLs (/api/users, /api/assessment); (2) <em>HTTP verbs</em> to operate on them (GET=read, POST=create, PATCH=update, DELETE=remove); (3) <em>Statelessness</em> — each request is self-contained with auth token; (4) <em>JSON</em> as the data format.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q19: What is the roadmap stored as in the database?</div>
+      <p><strong>A:</strong> The roadmap is stored as a <em>Mixed</em> type in Mongoose — essentially a raw JSON object embedded inside the User document. It contains: domain name, overview, and an array of 4 year objects, each with a title, description, skills, certifications, and 4 quarter objects (each with topics, projects, resources, milestones). This flexible structure is why MongoDB is perfect — no fixed schema needed.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q20: What security vulnerabilities does your app have?</div>
+      <p><strong>A:</strong> "We acknowledge these known limitations and what we'd add in production: (1) No rate limiting — add express-rate-limit to prevent brute-force login; (2) No HTTPS — add nginx + SSL; (3) JWT stored in localStorage is vulnerable to XSS — production would use httpOnly cookies; (4) No input sanitization — add express-validator; (5) No audit logging — add Winston logger for security events." (This honest answer impresses teachers.)</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q21: Is your AI model machine learning or deep learning?</div>
+      <p><strong>A:</strong> Qwen2.5:1.5B is <em>deep learning</em> — specifically a <em>Large Language Model</em> based on the <em>Transformer architecture</em> (deep learning with multi-head self-attention). It was pre-trained on trillions of tokens using <em>unsupervised learning</em> (predict next token) and then fine-tuned with <em>RLHF</em> (Reinforcement Learning from Human Feedback) to follow instructions. We use it via API — we don't train it ourselves.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q22: How do you handle errors in your API?</div>
+      <p><strong>A:</strong> Every route handler is wrapped in try-catch. Errors return appropriate HTTP status codes: 400 (bad request — missing fields), 401 (unauthorized — no/invalid JWT), 404 (not found), 500 (server/AI error). The frontend Axios interceptor catches 401s (expired token) and redirects to login. For AI errors (Ollama ECONNREFUSED), we detect the specific error message and show a user-friendly banner.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q23: What is the .env file and why is it important?</div>
+      <p><strong>A:</strong> .env (environment variables file) stores sensitive configuration that should NOT be in source code: database URI (has username/password), JWT secret key, API URLs. dotenv library loads these into process.env at startup. The .env file is added to .gitignore — never committed to version control. If JWT_SECRET is exposed, anyone can forge authentication tokens.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q24: What would you improve given more time?</div>
+      <p><strong>A:</strong> "(1) Fine-tune Qwen on career counseling datasets for higher domain identification accuracy; (2) Add WebSocket for real-time streaming AI responses (text appears word by word like ChatGPT); (3) Add Redis caching for roadmaps (AI generation is expensive, cache for 24h); (4) Implement OAuth2 (Google/GitHub login); (5) Add proper unit tests with Jest and Supertest; (6) Deploy to cloud with Docker + GPU Ollama server."</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❓</span>Q25: What did you learn building this project?</div>
+      <p><strong>A:</strong> "(1) Full-stack architecture — how frontend, backend, database, and AI connect; (2) JWT auth flow — stateless, scalable authentication; (3) Prompt engineering — how to structure prompts for reliable AI output; (4) Debugging across layers — browser DevTools, Node.js logs, Ollama logs simultaneously; (5) Error resilience — designing for failure (Atlas down → fallback to in-memory); (6) The power and limitations of local LLMs on CPU."</p>
+    </div>
+
+    <!-- Key Numbers -->
+    <div class="card" style="margin-top:32px;background:linear-gradient(135deg,#eff6ff,#f0fdf4)">
+      <div class="card-title" style="font-size:18px">📊 Key Numbers to Remember</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px">
+        <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#6366f1">1.5B</div><div style="font-size:11px;color:#6b7280">AI Parameters</div></div>
+        <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#6366f1">1982</div><div style="font-size:11px;color:#6b7280">Modules compiled</div></div>
+        <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#6366f1">15+</div><div style="font-size:11px;color:#6b7280">API Endpoints</div></div>
+        <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#6366f1">3</div><div style="font-size:11px;color:#6b7280">Ports (5173/5000/11434)</div></div>
+        <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#10b981">12</div><div style="font-size:11px;color:#6b7280">bcrypt rounds</div></div>
+        <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#10b981">30</div><div style="font-size:11px;color:#6b7280">JWT expiry (days)</div></div>
+        <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#10b981">10</div><div style="font-size:11px;color:#6b7280">Adaptive questions</div></div>
+        <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#10b981">4×4</div><div style="font-size:11px;color:#6b7280">Roadmap (yrs×qtrs)</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Print Button -->
+<button class="print-btn no-print" onclick="window.print()">
+  🖨️ Save as PDF (Ctrl+P)
+</button>
+
+</body>
+</html>

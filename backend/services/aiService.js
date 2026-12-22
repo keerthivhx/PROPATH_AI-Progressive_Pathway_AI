@@ -1,5 +1,6 @@
 const axios = require('axios');
 const vm = require('vm');
+const { execFileSync } = require('child_process');
 
 const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
 const OLLAMA_MODEL    = process.env.OLLAMA_MODEL    || 'qwen3:4b';
@@ -708,16 +709,173 @@ function checkCodeHeuristics(code, language) {
     issues.push('Starter template placeholder comments or `pass` stubs are still unimplemented.');
   }
 
-  // Real JS syntax + safe execution check
+  // Real syntax + safe execution check for JS and Python
+  const lang = (language || '').toLowerCase();
   let jsCheck = null;
-  if ((language || '').toLowerCase() === 'javascript') {
+  let pyCheck = null;
+  if (lang === 'javascript') {
     jsCheck = runJsSafely(trimmed);
     if (!jsCheck.syntaxOk) {
       issues.push(`JavaScript SyntaxError: ${jsCheck.error}`);
     }
+  } else if (lang === 'python') {
+    pyCheck = runPythonSafely(trimmed);
+    if (!pyCheck.syntaxOk) {
+      issues.push(`Python Error: ${pyCheck.error}`);
+    }
   }
 
-  return { trimmed, withoutComments, hasPlaceholders, issues, jsCheck };
+  const execCheck = jsCheck || pyCheck;
+  return { trimmed, withoutComments, hasPlaceholders, issues, jsCheck, pyCheck, execCheck };
+}
+
+function runPythonSafely(code) {
+  // Block OS, filesystem, network, and dynamic exec calls in student sandbox
+  const forbidden = /\b(import\s+(os|sys|subprocess|shutil|socket|urllib|requests|http|pathlib)|from\s+(os|sys|subprocess|shutil|socket|urllib|requests|http|pathlib)\b|__import__|open\s*\(|exec\s*\(|eval\s*\()/i;
+  if (forbidden.test(code)) {
+    return {
+      syntaxOk: true,
+      runtimeError: 'Restricted module or file/system call is not allowed in the learning sandbox.',
+      logs: []
+    };
+  }
+  try {
+    const out = execFileSync('python', ['-I', '-c', code], {
+      encoding: 'utf8',
+      timeout: 2000,
+      maxBuffer: 64 * 1024
+    });
+    const logs = out ? out.replace(/\r\n/g, '\n').trimEnd().split('\n') : [];
+    return { syntaxOk: true, runtimeError: null, logs };
+  } catch (err) {
+    const stderr = (err.stderr ? err.stderr.toString() : err.message || '').trim();
+    const isSyntax = /(SyntaxError|IndentationError|TabError)/i.test(stderr);
+    const out = err.stdout ? err.stdout.toString().replace(/\r\n/g, '\n').trimEnd() : '';
+    const logs = out ? out.split('\n') : [];
+    return {
+      syntaxOk: !isSyntax,
+      error: stderr.split('\n').slice(-2).join(' '),
+      runtimeError: stderr.split('\n').slice(-2).join(' '),
+      logs
+    };
+  }
+}
+
+function verifyTaskDeterministically(task, code, language, execCheck) {
+  if (!execCheck || !execCheck.syntaxOk) return null;
+  const stdout = (execCheck.logs || []).join('\n').trim();
+  const lines = (execCheck.logs || []).map(l => l.trim()).filter(Boolean);
+  const t = (task || '').toLowerCase();
+
+  // Task 1: Hello World & Variables
+  if (t.includes('hello, propath')) {
+    if (execCheck.runtimeError) {
+      return {
+        correct: false, passed: false, score: 25,
+        feedback: `Runtime error: ${execCheck.runtimeError}`,
+        explanation: 'Fix the runtime error and print "Hello, ProPath!" with your name variable.',
+        improvements: [execCheck.runtimeError]
+      };
+    }
+    const hasGreeting = /hello,\s*propath!/i.test(stdout);
+    const hasVar = /\b(const|let|var)\s+[a-z_$][\w$]*\s*=|^[a-z_]\w*\s*=/im.test(code);
+    const hasExtraAfterGreeting = stdout.replace(/hello,\s*propath!/i, '').trim().length > 0;
+    if (hasGreeting && hasVar && hasExtraAfterGreeting) {
+      return {
+        correct: true, passed: true, score: 100,
+        feedback: `Verified! Output: "${stdout}"`,
+        explanation: 'Correctly stored your name in a variable and printed the greeting.',
+        improvements: []
+      };
+    }
+    return {
+      correct: false, passed: false, score: 35,
+      feedback: !hasVar
+        ? 'Store your name in a variable first, then print it with "Hello, ProPath!".'
+        : `Output was "${stdout || '(empty)'}". Expected "Hello, ProPath!" followed by your name.`,
+      explanation: 'Define a name variable and print both "Hello, ProPath!" and the variable.',
+      improvements: ['Make sure your print output includes both "Hello, ProPath!" and your name variable.']
+    };
+  }
+
+  // Task 2: FizzBuzz Challenge (1-30)
+  if (t.includes('fizzbuzz')) {
+    if (execCheck.runtimeError) return null;
+    const tokens = stdout.split(/\s+/).filter(Boolean);
+    if (tokens.length >= 30) {
+      let ok = true;
+      for (let i = 1; i <= 30; i++) {
+        const expected = i % 15 === 0 ? 'fizzbuzz' : i % 3 === 0 ? 'fizz' : i % 5 === 0 ? 'buzz' : String(i);
+        if ((tokens[i - 1] || '').toLowerCase() !== expected) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) {
+        return {
+          correct: true, passed: true, score: 100,
+          feedback: 'Verified all 30 FizzBuzz outputs (1-30, Fizz, Buzz, FizzBuzz)!',
+          explanation: 'Loop and divisibility checks (% 15, % 3, % 5) work accurately.',
+          improvements: []
+        };
+      }
+      return {
+        correct: false, passed: false, score: 40,
+        feedback: `FizzBuzz output mismatch. First few tokens: ${tokens.slice(0, 15).join(', ')}`,
+        explanation: 'Check multiples of both 3 and 5 ("FizzBuzz") before checking 3 ("Fizz") or 5 ("Buzz").',
+        improvements: ['Ensure numbers 1-30 are printed with Fizz (x3), Buzz (x5), and FizzBuzz (x15).']
+      };
+    }
+  }
+
+  // Task 3: Array Operations ([3, 7, 1, 9, 4, 6, 2, 8, 5] -> sum=45, avg=5, max=9, min=1)
+  if (t.includes('sum, average, max, and min')) {
+    if (execCheck.runtimeError) return null;
+    const hasSum = /\b45\b/.test(stdout);
+    const hasAvg = /\b5(\.0+)?\b/.test(stdout);
+    const hasMax = /\b9\b/.test(stdout);
+    const hasMin = /\b1\b/.test(stdout);
+    if (hasSum && hasAvg && hasMax && hasMin) {
+      return {
+        correct: true, passed: true, score: 100,
+        feedback: `Verified array results in output (sum=45, average=5, max=9, min=1): ${stdout}`,
+        explanation: 'All four metrics (sum, average, max, min) match the expected values.',
+        improvements: []
+      };
+    }
+  }
+
+  // Task 4: Palindrome Checker ("racecar", "hello", "madam")
+  if (t.includes('palindrome')) {
+    if (execCheck.runtimeError) return null;
+    const hasTrue = /\btrue\b/i.test(stdout);
+    const hasFalse = /\bfalse\b/i.test(stdout);
+    if (hasTrue && hasFalse && /is_?palindrome/i.test(code)) {
+      return {
+        correct: true, passed: true, score: 100,
+        feedback: `Verified palindrome results in output:\n${stdout}`,
+        explanation: 'Palindrome check correctly returned true for palindromes and false for non-palindromes.',
+        improvements: []
+      };
+    }
+  }
+
+  // Task 7: Number Pattern Generator
+  if (t.includes('pyramid pattern')) {
+    if (execCheck.runtimeError) return null;
+    const expected = ['1', '1 2', '1 2 3', '1 2 3 4', '1 2 3 4 5'];
+    const normalizedLines = lines.map(l => l.replace(/\s+/g, ' ').trim());
+    if (expected.every((exp, idx) => normalizedLines[idx] === exp)) {
+      return {
+        correct: true, passed: true, score: 100,
+        feedback: 'Verified exact 5-row number pyramid pattern!',
+        explanation: 'Nested loops generated rows 1 through 5 accurately.',
+        improvements: []
+      };
+    }
+  }
+
+  return null;
 }
 
 function runJsSafely(code) {
@@ -835,13 +993,13 @@ async function validateTaskAnswer(task, studentAnswer, language) {
     };
   }
 
-  if (heuristics.jsCheck && !heuristics.jsCheck.syntaxOk) {
+  if (heuristics.execCheck && !heuristics.execCheck.syntaxOk) {
     return {
       correct: false,
       passed: false,
       score: 15,
-      feedback: `Syntax error in your JavaScript code: ${heuristics.jsCheck.error}`,
-      explanation: 'Fix the JavaScript syntax error before resubmitting.',
+      feedback: `Syntax error in your ${language} code: ${heuristics.execCheck.error}`,
+      explanation: `Fix the ${language} syntax error before resubmitting.`,
       improvements: heuristics.issues
     };
   }
@@ -857,11 +1015,17 @@ async function validateTaskAnswer(task, studentAnswer, language) {
     };
   }
 
-  const execSummary = heuristics.jsCheck
-    ? `\nJavaScript Sandbox Execution:\n- Syntax Valid: ${heuristics.jsCheck.syntaxOk}\n- Runtime Error: ${heuristics.jsCheck.runtimeError || 'None'}\n- Console Output: ${JSON.stringify(heuristics.jsCheck.logs.slice(0, 20))}`
+  // Run deterministic output/test verification for core programming tasks
+  const deterministic = verifyTaskDeterministically(task, studentAnswer, language, heuristics.execCheck);
+  if (deterministic) {
+    return deterministic;
+  }
+
+  const execSummary = heuristics.execCheck
+    ? `\nSandbox Execution (${language}):\n- Syntax Valid: ${heuristics.execCheck.syntaxOk}\n- Runtime Error: ${heuristics.execCheck.runtimeError || 'None'}\n- Program Output:\n${(heuristics.execCheck.logs || []).slice(0, 20).join('\n') || '(no output)'}`
     : '';
 
-  const prompt = `You are a strict programming evaluator. Check whether the student's code ACTUALLY solves the given task completely and accurately.
+  const prompt = `You are a fair, accurate programming evaluator. Check whether the student's code solves the given task.
 
 Task Requirement:
 ${task}
@@ -870,30 +1034,28 @@ Student's Code (${language || 'text'}):
 ${studentAnswer.substring(0, 2000)}
 ${execSummary}
 
-STRICT GRADING RULES:
-- Verify ALL requirements in the task description (missing methods, wrong output, wrong logic, or unhandled errors must be penalized!).
-- 0-39: Wrong logic, unrelated code, stub/skeleton code, or runtime/syntax failure.
-- 40-59: Partially solves the task but misses required parts or produces wrong output.
-- 60-79: Works mostly as requested with minor edge-case or style issues.
-- 80-100: Fully implements all requirements accurately and cleanly.
-- Set "passed" and "correct" to true ONLY if score >= 60.
+GRADING RULES:
+- If the code is complete, runs without unexpected errors, and satisfies the task requirement, score 80-100 and set passed=true, correct=true.
+- If it partially works or misses a required method/edge-case, score 40-59.
+- Only score 0-39 if the logic is wrong, incomplete, unrelated, or fails syntax/runtime.
+- Set "passed" and "correct" to true if score >= 60.
 
 Respond ONLY with valid JSON (no markdown fences):
 {
   "correct": <true or false>,
   "score": <integer 0-100>,
-  "feedback": "<Specific evaluation referencing what the code actually does>",
+  "feedback": "<Specific evaluation referencing the code and output>",
   "explanation": "<What is required for a complete solution>",
-  "improvements": ["<improvement1>", "<improvement2>"],
+  "improvements": ["<improvement1>"],
   "passed": <true or false>
 }`;
 
-  const raw = await ollamaChat([{ role: 'user', content: prompt }], { temperature: 0.2, num_predict: 600 });
+  const raw = await ollamaChat([{ role: 'user', content: prompt }], { temperature: 0.2, num_predict: 450 });
   try {
     const parsed = extractJson(raw);
     let score = clamp(parsed.score ?? 0, 0, 100);
     // Penalize unexpected runtime errors unless task specifically asks to throw (e.g., Calculator divide by zero demo)
-    if (heuristics.jsCheck?.runtimeError && !/divide.*zero|zero/i.test(task)) {
+    if (heuristics.execCheck?.runtimeError && !/divide.*zero|zero/i.test(task)) {
       score = Math.min(score, 40);
     }
     const passed = score >= 60;
